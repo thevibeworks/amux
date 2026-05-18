@@ -20,10 +20,12 @@ after June 15 2026; amux avoids that by driving the interactive mode instead.
 
 ## Setup
 
-The amux executable is at:
+Run via bun (requires bun + tmux in PATH):
+```bash
+bun /Users/eric/wrk/src/github.com/claude-code/WIP/260517_iclaude/worktree/amux/amux.ts --help
 ```
-/Users/eric/wrk/src/github.com/claude-code/WIP/260517_iclaude/worktree/amux/amux
-```
+
+Or link globally: `cd <amux-dir> && bun link`, then use `amux` directly.
 
 Before first use with Claude, install the completion hook:
 ```bash

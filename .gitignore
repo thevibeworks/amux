@@ -1,6 +1,3 @@
-__pycache__/
-*.pyc
-*.egg-info/
-dist/
-build/
-.eggs/
+node_modules/
+bun.lock
+*.tsbuildinfo
