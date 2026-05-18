@@ -1,0 +1,8 @@
+Upstream: https://gist.github.com/isingh/62bdfd0886b0b72bf6231c44f0389ecc
+Author:   isingh (https://github.com/isingh)
+License:  Not specified in the gist. Vendored here as reference material.
+Fetched:  2026-05-17
+
+The adjacent `claude-i` file is the original implementation that inspired amux.
+It demonstrates driving Claude's interactive TUI through tmux + Stop hooks
+as a workaround for `claude -p` billing changes.
