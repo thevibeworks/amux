@@ -1,0 +1,6 @@
+[project]
+name = "amux"
+version = "0.1.0"
+description = "Agent MUltipleXer -- drive AI agent TUIs through tmux sessions"
+requires-python = ">=3.10"
+license = "MIT"
