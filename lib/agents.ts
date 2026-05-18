@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { createInterface } from "node:readline";
 import { txCapture } from "./tmux";
@@ -44,7 +44,12 @@ async function pollFile(path: string, timeoutSec: number): Promise<boolean> {
 
 // -- hooks -------------------------------------------------------------------
 
-const CLAUDE_SETTINGS = join(homedir(), ".claude", "settings.json");
+export function claudeSettingsPath(): string {
+  return (
+    process.env.AMUX_CLAUDE_SETTINGS ??
+    join(homedir(), ".claude", "settings.json")
+  );
+}
 
 export const HOOK_CMD =
   'if [ -n "$AMUX_SENTINEL" ]; then ' +
@@ -53,9 +58,9 @@ export const HOOK_CMD =
   "fi";
 
 export function claudeHookInstalled(): boolean {
-  if (!existsSync(CLAUDE_SETTINGS)) return false;
+  if (!existsSync(claudeSettingsPath())) return false;
   try {
-    const cfg = JSON.parse(readFileSync(CLAUDE_SETTINGS, "utf-8"));
+    const cfg = JSON.parse(readFileSync(claudeSettingsPath(), "utf-8"));
     for (const group of cfg.hooks?.Stop ?? [])
       for (const h of group.hooks ?? [])
         if (h.command === HOOK_CMD) return true;
@@ -64,16 +69,17 @@ export function claudeHookInstalled(): boolean {
 }
 
 export function installClaudeHook(force = false): void {
-  const dir = join(homedir(), ".claude");
+  const settingsFile = claudeSettingsPath();
+  const dir = dirname(settingsFile);
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
 
   let cfg: Record<string, unknown> = {};
-  if (existsSync(CLAUDE_SETTINGS)) {
+  if (existsSync(settingsFile)) {
     try {
-      cfg = JSON.parse(readFileSync(CLAUDE_SETTINGS, "utf-8"));
+      cfg = JSON.parse(readFileSync(settingsFile, "utf-8"));
     } catch {
       throw new Error(
-        `${CLAUDE_SETTINGS} is not valid JSON; refusing to modify`,
+        `${settingsFile} is not valid JSON; refusing to modify`,
       );
     }
   }
@@ -85,8 +91,8 @@ export function installClaudeHook(force = false): void {
   hooks.Stop = stop;
   cfg.hooks = hooks;
 
-  writeFileSync(CLAUDE_SETTINGS, JSON.stringify(cfg, null, 2) + "\n");
-  process.stderr.write(`amux: Stop hook installed in ${CLAUDE_SETTINGS}\n`);
+  writeFileSync(settingsFile, JSON.stringify(cfg, null, 2) + "\n");
+  process.stderr.write(`amux: Stop hook installed in ${settingsFile}\n`);
   process.stderr.write(
     "amux: gated on $AMUX_SENTINEL -- no effect on normal sessions\n",
   );

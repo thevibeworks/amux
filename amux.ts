@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { parseArgs } from "node:util";
 import { txExists, txCapture, txSendPrompt, txNewSession, txKill } from "./lib/tmux";
 import * as session from "./lib/session";
-import { AGENTS, installClaudeHook, claudeHookInstalled } from "./lib/agents";
+import { AGENTS, installClaudeHook, claudeHookInstalled, claudeSettingsPath } from "./lib/agents";
 
 const VERSION = "0.1.0";
 

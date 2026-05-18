@@ -9,8 +9,9 @@ import {
 import { join } from "node:path";
 import { homedir } from "node:os";
 
-const AMUX_HOME = process.env.AMUX_HOME ?? join(homedir(), ".amux");
-export const SESSIONS_DIR = join(AMUX_HOME, "sessions");
+function sessionsDir(): string {
+  return join(process.env.AMUX_HOME ?? join(homedir(), ".amux"), "sessions");
+}
 
 export type Status =
   | "starting"
@@ -55,31 +56,31 @@ export function createSession(
 }
 
 function ensureDir(): void {
-  if (!existsSync(SESSIONS_DIR)) mkdirSync(SESSIONS_DIR, { recursive: true });
+  if (!existsSync(sessionsDir())) mkdirSync(sessionsDir(), { recursive: true });
 }
 
 export function save(s: Session): void {
   ensureDir();
   writeFileSync(
-    join(SESSIONS_DIR, `${s.id}.json`),
+    join(sessionsDir(), `${s.id}.json`),
     JSON.stringify(s, null, 2) + "\n",
   );
 }
 
 export function load(id: string): Session | null {
-  const p = join(SESSIONS_DIR, `${id}.json`);
+  const p = join(sessionsDir(), `${id}.json`);
   if (!existsSync(p)) return null;
   return JSON.parse(readFileSync(p, "utf-8"));
 }
 
 export function list(): Session[] {
   ensureDir();
-  return readdirSync(SESSIONS_DIR)
+  return readdirSync(sessionsDir())
     .filter((f) => f.endsWith(".json"))
     .sort()
     .flatMap((f) => {
       try {
-        return [JSON.parse(readFileSync(join(SESSIONS_DIR, f), "utf-8"))];
+        return [JSON.parse(readFileSync(join(sessionsDir(), f), "utf-8"))];
       } catch {
         return [];
       }
@@ -101,7 +102,7 @@ export function find(query: string): Session {
 
 export function remove(s: Session): void {
   try {
-    unlinkSync(join(SESSIONS_DIR, `${s.id}.json`));
+    unlinkSync(join(sessionsDir(), `${s.id}.json`));
   } catch {}
   if (s.outputFile)
     try {
@@ -111,7 +112,7 @@ export function remove(s: Session): void {
 
 export function writeOutput(sessionId: string, output: string): string {
   ensureDir();
-  const p = join(SESSIONS_DIR, `${sessionId}.out`);
+  const p = join(sessionsDir(), `${sessionId}.out`);
   writeFileSync(p, output);
   return p;
 }
