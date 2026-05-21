@@ -4,7 +4,7 @@
 [![Version](https://img.shields.io/badge/version-0.1.0-blue)](https://github.com/thevibeworks/amux/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Bun](https://img.shields.io/badge/runtime-bun-f9f1e1)](https://bun.sh)
-[![Zero Dependencies](https://img.shields.io/badge/deps-0-brightgreen)]()
+![Zero Dependencies](https://img.shields.io/badge/deps-0-brightgreen)
 
 Agent MUltipleXer -- drive AI agent TUIs (Claude Code, Codex) through tmux sessions. Use them programmatically without extra-usage billing.
 

@@ -100,9 +100,9 @@ async function runAgent(opts: RunOpts): Promise<number> {
   process.on("SIGINT", onSigint);
 
   try {
-    await Bun.sleep(opts.readyWait * 1000);
+    await adapter.preSend(tmuxName, opts.readyWait);
 
-    if (opts.prompt) txSendPrompt(tmuxName, opts.prompt);
+    if (opts.prompt) await txSendPrompt(tmuxName, opts.prompt);
 
     const completed = await adapter.waitForCompletion(sentinel, opts.timeout, tmuxName);
 

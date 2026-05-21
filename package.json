@@ -10,6 +10,10 @@
     "type": "git",
     "url": "https://github.com/thevibeworks/amux.git"
   },
+  "bugs": {
+    "url": "https://github.com/thevibeworks/amux/issues"
+  },
+  "keywords": ["tmux", "claude", "codex", "ai-agent", "cli", "tui"],
   "bin": {
     "amux": "./amux.ts"
   },

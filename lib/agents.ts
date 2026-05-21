@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { createInterface } from "node:readline";
-import { txCapture } from "./tmux";
+import { txCapture, txSendKeys } from "./tmux";
 
 // -- types -------------------------------------------------------------------
 
@@ -16,6 +16,7 @@ export interface AgentAdapter {
     workdir: string,
     extraArgs: string[],
   ): string;
+  preSend(tmuxSession: string, readyWait: number): Promise<void>;
   waitForCompletion(
     sentinel: string,
     timeout: number,
@@ -145,11 +146,15 @@ class ClaudeAdapter implements AgentAdapter {
     workdir: string,
     extraArgs: string[],
   ): string {
-    const parts = [`AMUX_SENTINEL=${sq(sentinel)}`];
+    const parts = [`export AMUX_SENTINEL=${sq(sentinel)} &&`];
     if (workdir) parts.push(`cd ${sq(workdir)} &&`);
     parts.push("exec", this.command);
     for (const a of extraArgs) parts.push(sq(a));
     return parts.join(" ");
+  }
+
+  async preSend(_tmuxSession: string, readyWait: number): Promise<void> {
+    await Bun.sleep(readyWait * 1000);
   }
 
   async waitForCompletion(sentinel: string, timeout: number): Promise<boolean> {
@@ -208,12 +213,31 @@ class CodexAdapter implements AgentAdapter {
     workdir: string,
     extraArgs: string[],
   ): string {
-    const parts = [`AMUX_SENTINEL=${sq(sentinel)}`];
+    const parts = [`export AMUX_SENTINEL=${sq(sentinel)} &&`];
     if (workdir) parts.push(`cd ${sq(workdir)} &&`);
     parts.push(this.command);
     for (const a of extraArgs) parts.push(sq(a));
     parts.push(`; touch ${sq(sentinel)}`);
     return parts.join(" ");
+  }
+
+  async preSend(tmuxSession: string, readyWait: number): Promise<void> {
+    // Codex shows a trust prompt, then loads MCP servers before accepting input.
+    // Wait for trust prompt to render, dismiss it, then wait for the REPL.
+    const deadline = Date.now() + readyWait * 2000;
+    // Phase 1: wait for trust prompt, then dismiss
+    await Bun.sleep(Math.min(readyWait * 500, 4000));
+    txSendKeys(tmuxSession, "Enter");
+    // Phase 2: poll until the input prompt appears (› marker after the welcome box)
+    let sawWelcome = false;
+    while (Date.now() < deadline) {
+      const pane = txCapture(tmuxSession);
+      if (pane.includes("OpenAI Codex")) sawWelcome = true;
+      if (sawWelcome && (pane.includes("MCP startup incomplete") || pane.includes("gpt-"))) break;
+      await Bun.sleep(500);
+    }
+    // Extra settle time for MCP init noise
+    await Bun.sleep(2000);
   }
 
   async waitForCompletion(

@@ -28,9 +28,10 @@ export function txCapture(session: string): string {
   return r.exitCode === 0 ? r.stdout : "";
 }
 
-export function txSendPrompt(session: string, prompt: string): void {
+export async function txSendPrompt(session: string, prompt: string): Promise<void> {
   txCheck("set-buffer", "-b", session, prompt);
   txCheck("paste-buffer", "-t", session, "-b", session);
+  await Bun.sleep(800);
   txCheck("send-keys", "-t", session, "Enter");
 }
 
@@ -48,6 +49,10 @@ export function txNewSession(name: string, cmd: string): void {
     "-c",
     cmd,
   );
+}
+
+export function txSendKeys(session: string, ...keys: string[]): void {
+  txCheck("send-keys", "-t", session, ...keys);
 }
 
 export function txKill(name: string): void {
